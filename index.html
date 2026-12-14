@@ -8,9 +8,9 @@ header{background:#0a1038;color:#fff;padding:16px;display:flex;gap:12px;align-it
 .wrap{max-width:1000px;margin:auto;padding:14px}.card{background:#fff;border-radius:18px;padding:20px;margin:14px 0}
 input,select,button,textarea{width:100%;padding:13px;margin:6px 0;border-radius:10px;border:1px solid #ccc;font-size:16px}
 button{background:#ffd700;border:0;font-weight:900;cursor:pointer}.dark{background:#0a1038;color:#fff}.red{background:#c0392b;color:#fff;width:auto;padding:6px 10px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}.price{border:2px solid #ffd700}.price b{font-size:32px}
+.wa{background:#25D366;color:#fff}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}.price{border:2px solid #ffd700}.price b{font-size:32px}
 .stat{background:#0a1038;color:#fff;border-radius:14px;padding:16px;text-align:center}.stat b{font-size:32px;color:#ffd700;display:block}
-#payBox{display:none;background:#fff8d6;padding:16px;border-radius:14px;border:2px dashed #b8860b}
+#payBox{display:none;background:#fff8d6;padding:20px;border-radius:14px;border:2px dashed #b8860b;margin:14px 0;font-size:18px;line-height:1.6}
 #cert{background:linear-gradient(#fffef7,#fff6d8);padding:26px;border:12px solid #0a1038;outline:4px solid #c9a227;outline-offset:-20px;text-align:center;position:relative;overflow:hidden}
 #cert:before{content:"Q";position:absolute;inset:0;display:grid;place-items:center;font-size:420px;font-weight:900;color:#0a1038;opacity:.06}
 .top{display:flex;justify-content:space-between;position:relative;z-index:2}
@@ -63,12 +63,10 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{border-bottom:1px
 <div class="card"><h3>🔑 Activate Your PIN</h3><input id="pinInput" placeholder="QV-PRO-XXXXXX">
 <button onclick="activate()">Activate PIN</button><p id="planOut"></p></div>
 <div class="card"><h3>📚 Bulk Legacy Import - Old Certificates</h3>
-<p>School uploads old graduates. One per line: <b>Name, Course, Year</b><br>
-Ada Lovelace, JAMB Mathematics, 2024<br>John Bassey, WAEC Science, 2023</p>
+<p>One per line: <b>Name, Course, Year</b><br>Ada Lovelace, JAMB Mathematics, 2024</p>
 <input type="file" id="csvFile" accept=".csv,.txt">
 <textarea id="bulkText" rows="8" placeholder="Name, Course, Year"></textarea>
-<button onclick="bulkImport()">Import All & Generate QV Codes</button>
-<div id="bulkOut"></div></div>
+<button onclick="bulkImport()">Import All & Generate QV Codes</button><div id="bulkOut"></div></div>
 <div class="card"><h3>Issue Certificate</h3>
 <label><b>Issuer Logo Upload — shows TOP-LEFT</b></label>
 <input type="file" id="logoFile" accept="image/*"><img id="logoPreview" style="max-width:130px;display:none">
@@ -111,7 +109,16 @@ allUsers.innerHTML=r.users.length?'<table><tr><th>Name</th><th>Email</th><th>Pla
 allCerts.innerHTML=r.certs.length?'<table><tr><th>Code</th><th>Name</th><th>Issuer</th><th></th></tr>'+r.certs.map(c=>`<tr><td>${c.code}</td><td>${c.name}</td><td>${c.issuer}</td><td><button class="red" onclick="revoke('${c.code}')">Revoke</button></td></tr>`).join('')+'</table>':'No certificates yet';
 allPins.innerHTML=r.pins.length?'<table><tr><th>PIN</th><th>Plan</th><th>Locked Email</th></tr>'+r.pins.map(p=>`<tr><td>${p.pin}</td><td>${p.plan}</td><td>${p.email||'Unused'}</td></tr>`).join('')+'</table>':'No PINs yet'}
 async function revoke(c){await api('/api/revoke',{code:c});renderAdmin();refresh()}
-function choose(p,pr){if(!user)showAuth('register');payBox.style.display='block';payBox.innerHTML='<h3>'+p+' - '+pr+'</h3><p>Pay, send receipt + registered email to admin for non-transferable PIN.</p>'}
+function choose(p,pr){if(p=='Free'){if(!user)showAuth('register');payBox.style.display='block';payBox.innerHTML='<h3>Free - $0</h3><p>Register and start issuing. No payment needed.</p>';payBox.scrollIntoView();return}
+if(!user){showAuth('register');alert('Register first, then choose plan again so PIN locks to your email')}
+let email=user?user.email:'YOUR REGISTERED EMAIL';
+let msg=encodeURIComponent('Hello Admin, I paid for Quizora VeriCert '+p+' '+pr+'. My registered email is '+email+'. I will send payment receipt now. Please send my PIN.');
+payBox.style.display='block';
+payBox.innerHTML='<h3>💳 Pay for '+p+' - '+pr+'</h3>'+
+'<p><b>Bank:</b> Opay<br><b>Account Number:</b> <span style="font-size:24px">8147699555</span> <button style="width:auto;padding:6px 12px" onclick="navigator.clipboard.writeText(\'8147699555\');alert(\'Copied\')">Copy</button><br><b>Account Name:</b> Ekpo Bassey<br><b>Amount:</b> '+pr+'</p>'+
+'<p>After payment, send receipt + your registered email <b>'+email+'</b> to Admin on WhatsApp <b>08147699555</b>. Admin will send non-transferable PIN locked to your email.</p>'+
+'<a href="https://wa.me/2348147699555?text='+msg+'" target="_blank"><button class="wa">💬 Send Proof on WhatsApp - 08147699555</button></a>';
+payBox.scrollIntoView()}
 async function genPIN(){let pin='QV-'+genPlan.value.split(' ')[0].toUpperCase()+'-'+Math.random().toString(36).slice(2,8).toUpperCase();
 await api('/api/genpin',{pin,plan:genPlan.value});newPin.innerHTML='<b>'+pin+'</b>';renderAdmin()}
 async function activate(){let r=await api('/api/activate',{pin:pinInput.value.trim().toUpperCase(),email:user.email});
@@ -128,7 +135,7 @@ let c='QV-'+Math.random().toString(36).slice(2,8).toUpperCase();
 await api('/api/issue',{code:c,name,course,issuer:issuer.value,email:user.email});
 rows.push({name,course,code:c})}
 bulkOut.innerHTML='<h4>✅ Imported '+rows.length+' Legacy Certificates</h4><table><tr><th>Name</th><th>Course</th><th>QV Code</th></tr>'+
-rows.map(r=>`<tr><td>${r.name}</td><td>${r.course}</td><td><b>${r.code}</b></td></tr>`).join('')+'</table><p>Give each graduate their QV code for old paper certificate.</p>';refresh()}
+rows.map(r=>`<tr><td>${r.name}</td><td>${r.course}</td><td><b>${r.code}</b></td></tr>`).join('')+'</table>';refresh()}
 function draw(){cName.textContent=recipient.value;cCourse.textContent=course.value;issuerTop.textContent=issuer.value;cSig.textContent=signatory.value;cCode.textContent=code;
 cMeta.textContent='Score: '+score.value+' | '+new Date().toLocaleDateString('en-GB')+' | Seal: '+sealLevel.value;
 seal1.innerHTML=sealSVG('★ ISSUER OFFICIAL SEAL ★ VERIFIED ★ ','ISSUER')+'<div>Issuer Seal</div>';
