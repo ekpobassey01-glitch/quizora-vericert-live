@@ -1,0 +1,13 @@
+name = "quizora-vericert-live"
+main = "src/index.js"
+compatibility_date = "2026-12-14"
+
+[assets]
+directory = "."
+binding = "ASSETS"
+run_worker_first = ["/api/*"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "quizora-vericert-live-db"
+database_id = "8ce6d6e2-c5f8-46ad-b958-8ab82e574005"
