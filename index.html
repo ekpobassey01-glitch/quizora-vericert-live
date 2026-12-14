@@ -6,7 +6,7 @@
 header{background:#0a1038;color:#fff;padding:16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
 .q{width:64px;height:64px;border-radius:16px;background:linear-gradient(135deg,#ffe873,#b8860b);color:#0a1038;display:grid;place-items:center;font-size:42px;font-weight:900}
 .wrap{max-width:1000px;margin:auto;padding:14px}.card{background:#fff;border-radius:18px;padding:20px;margin:14px 0}
-input,select,button{width:100%;padding:13px;margin:6px 0;border-radius:10px;border:1px solid #ccc;font-size:16px}
+input,select,button,textarea{width:100%;padding:13px;margin:6px 0;border-radius:10px;border:1px solid #ccc;font-size:16px}
 button{background:#ffd700;border:0;font-weight:900;cursor:pointer}.dark{background:#0a1038;color:#fff}.red{background:#c0392b;color:#fff;width:auto;padding:6px 10px}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}.price{border:2px solid #ffd700}.price b{font-size:32px}
 .stat{background:#0a1038;color:#fff;border-radius:14px;padding:16px;text-align:center}.stat b{font-size:32px;color:#ffd700;display:block}
@@ -62,6 +62,13 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{border-bottom:1px
 <h4>My Issued Certificates</h4><div id="myCerts"></div></div>
 <div class="card"><h3>🔑 Activate Your PIN</h3><input id="pinInput" placeholder="QV-PRO-XXXXXX">
 <button onclick="activate()">Activate PIN</button><p id="planOut"></p></div>
+<div class="card"><h3>📚 Bulk Legacy Import - Old Certificates</h3>
+<p>School uploads old graduates. One per line: <b>Name, Course, Year</b><br>
+Ada Lovelace, JAMB Mathematics, 2024<br>John Bassey, WAEC Science, 2023</p>
+<input type="file" id="csvFile" accept=".csv,.txt">
+<textarea id="bulkText" rows="8" placeholder="Name, Course, Year"></textarea>
+<button onclick="bulkImport()">Import All & Generate QV Codes</button>
+<div id="bulkOut"></div></div>
 <div class="card"><h3>Issue Certificate</h3>
 <label><b>Issuer Logo Upload — shows TOP-LEFT</b></label>
 <input type="file" id="logoFile" accept="image/*"><img id="logoPreview" style="max-width:130px;display:none">
@@ -110,6 +117,18 @@ await api('/api/genpin',{pin,plan:genPlan.value});newPin.innerHTML='<b>'+pin+'</
 async function activate(){let r=await api('/api/activate',{pin:pinInput.value.trim().toUpperCase(),email:user.email});
 if(r.error)return alert(r.error);user.plan=r.plan;localStorage.qv_user=JSON.stringify(user);planOut.textContent='✅ Activated '+r.plan;refresh()}
 logoFile.onchange=e=>{let r=new FileReader();r.onload=()=>{localStorage.qv_logo=r.result;draw()};r.readAsDataURL(e.target.files[0])}
+csvFile.onchange=e=>{let r=new FileReader();r.onload=()=>bulkText.value=r.result;r.readAsText(e.target.files[0])}
+async function bulkImport(){if(!user)return showAuth('login');
+let lines=bulkText.value.trim().split('\n').filter(x=>x.trim());
+if(!lines.length)return alert('Paste graduates list');
+bulkOut.innerHTML='Importing '+lines.length+'...';let rows=[];
+for(let line of lines){let p=line.split(',').map(x=>x.trim());
+let name=p[0],course=(p[1]||'Certificate')+' - Legacy '+(p[2]||'');
+let c='QV-'+Math.random().toString(36).slice(2,8).toUpperCase();
+await api('/api/issue',{code:c,name,course,issuer:issuer.value,email:user.email});
+rows.push({name,course,code:c})}
+bulkOut.innerHTML='<h4>✅ Imported '+rows.length+' Legacy Certificates</h4><table><tr><th>Name</th><th>Course</th><th>QV Code</th></tr>'+
+rows.map(r=>`<tr><td>${r.name}</td><td>${r.course}</td><td><b>${r.code}</b></td></tr>`).join('')+'</table><p>Give each graduate their QV code for old paper certificate.</p>';refresh()}
 function draw(){cName.textContent=recipient.value;cCourse.textContent=course.value;issuerTop.textContent=issuer.value;cSig.textContent=signatory.value;cCode.textContent=code;
 cMeta.textContent='Score: '+score.value+' | '+new Date().toLocaleDateString('en-GB')+' | Seal: '+sealLevel.value;
 seal1.innerHTML=sealSVG('★ ISSUER OFFICIAL SEAL ★ VERIFIED ★ ','ISSUER')+'<div>Issuer Seal</div>';
@@ -118,6 +137,6 @@ if(localStorage.qv_logo){issuerLogo.src=localStorage.qv_logo;logoPreview.src=loc
 async function issue(){if(!user)return showAuth('login');code='QV-'+Math.random().toString(36).slice(2,8).toUpperCase();
 await api('/api/issue',{code,name:recipient.value,course:course.value,issuer:issuer.value,email:user.email});draw();refresh();alert('Issued '+code)}
 async function verify(){let r=await api('/api/verify',{code:verifyCode.value.trim().toUpperCase()});
-verifyOut.textContent=r.cert?'✅ VERIFIED: '+r.cert.name+' - '+r.cert.course+' - '+r.cert.issuer:'❌ Not found'}
+verifyOut.textContent=r.cert?'✅ VERIFIED: '+r.cert.name+' - '+r.cert.course+' - '+r.cert.issuer:'❌ Not found - Not Verified. Contact issuer.'}
 refresh();
 </script></body></html>
