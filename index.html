@@ -29,7 +29,8 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{border-bottom:1px
 <header><div class="q">Q</div><div><h2 style="margin:0">QUIZORA VeriCert</h2><small>Global Certificates. Verified Anywhere.</small></div>
 <div class="nav"><span id="who" style="align-self:center"></span>
 <button onclick="showAuth('login')">Issuer Login</button>
-<button class="dark" onclick="showAuth('register')">Register</button>
+<button onclick="showAuth('register')">Register</button>
+<button class="dark" onclick="toggleAdmin()">👑 Admin Login</button>
 <button id="logoutBtn" style="display:none" onclick="logout()">Logout</button></div></header>
 
 <div class="wrap">
@@ -37,6 +38,23 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{border-bottom:1px
 <input id="authName" placeholder="Organization / Your Name" style="display:none">
 <input id="authEmail" placeholder="Email"><input type="password" id="authPass" placeholder="Password">
 <button onclick="doAuth()">Continue</button><p id="authOut"></p></div>
+
+<div class="card" id="adminCard" style="display:none"><h3>👑 Admin Login</h3>
+<input type="password" id="adminPass" placeholder="Admin Password (first time = create it)">
+<button class="dark" onclick="adminLogin()">Enter Admin Dashboard</button>
+<div id="adminDash" style="display:none">
+<h3>👑 Admin Dashboard</h3><div class="grid">
+<div class="stat"><b id="aUsers">0</b>Users</div>
+<div class="stat"><b id="aCerts">0</b>Certificates</div>
+<div class="stat"><b id="aPins">0</b>PINs Generated</div>
+<div class="stat"><b id="aPaid">0</b>Paid Plans</div></div>
+<h4>Generate PIN</h4>
+<select id="genPlan"><option>Pro - 30 days - 200 certs</option><option>Business - 30 days - 1000 certs</option><option>Credits - 100 certs</option></select>
+<button onclick="genPIN()">Generate Non-Transferable PIN</button><p id="newPin"></p>
+<h4>All Users</h4><div id="allUsers"></div>
+<h4>All Certificates</h4><div id="allCerts"></div>
+<h4>All PINs</h4><div id="allPins"></div>
+</div></div>
 
 <div class="card"><h3>🔍 Verify Certificate - Public, No Login</h3>
 <input id="verifyCode" placeholder="QV-XXXXXX"><button onclick="verify()">Verify Seal</button><p id="verifyOut"></p></div>
@@ -54,11 +72,9 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{border-bottom:1px
 <div class="stat"><b id="myPlan">Free</b>My Plan</div>
 <div class="stat"><b id="myEmail" style="font-size:16px">-</b>Account</div></div>
 <h4>My Issued Certificates</h4><div id="myCerts"></div></div>
-
 <div class="card"><h3>🔑 Activate Your PIN</h3>
 <input id="pinInput" placeholder="QV-PRO-XXXXXX">
 <button onclick="activate()">Activate PIN</button><p id="planOut"></p></div>
-
 <div class="card"><h3>Issue Certificate</h3>
 <label><b>Issuer Logo Upload — shows TOP-LEFT on certificate</b></label>
 <input type="file" id="logoFile" accept="image/*"><img id="logoPreview" style="max-width:130px;display:none">
@@ -82,27 +98,6 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{border-bottom:1px
 <div class="sealBox" id="seal2"></div></div>
 <p style="font-size:11px;position:relative;z-index:2">Secured by Quizora VeriCert. Enter ID to verify anywhere in the world.</p>
 </div>
-
-<p style="text-align:center"><a href="#" onclick="toggleAdmin();return false" style="color:#889">Admin</a></p>
-<div class="card" id="adminCard" style="display:none"><h3>👑 Admin Login</h3>
-<input type="password" id="adminPass" placeholder="Admin Password (first time = create it)">
-<button class="dark" onclick="adminLogin()">Enter Admin Dashboard</button>
-
-<div id="adminDash" style="display:none">
-<h3>👑 Admin Dashboard</h3><div class="grid">
-<div class="stat"><b id="aUsers">0</b>Users</div>
-<div class="stat"><b id="aCerts">0</b>Certificates</div>
-<div class="stat"><b id="aPins">0</b>PINs Generated</div>
-<div class="stat"><b id="aPaid">0</b>Paid Plans</div></div>
-
-<h4>Generate PIN</h4>
-<select id="genPlan"><option>Pro - 30 days - 200 certs</option><option>Business - 30 days - 1000 certs</option><option>Credits - 100 certs</option></select>
-<button onclick="genPIN()">Generate Non-Transferable PIN</button><p id="newPin"></p>
-
-<h4>All Users</h4><div id="allUsers"></div>
-<h4>All Certificates</h4><div id="allCerts"></div>
-<h4>All PINs</h4><div id="allPins"></div>
-</div></div>
 </div>
 
 <script>
@@ -120,7 +115,7 @@ function sealSVG(text,center){return `<svg viewBox="0 0 200 235" width="165">
 <text font-size="13" font-weight="900" fill="#4d3600" letter-spacing="2"><textPath href="#p${center}">${text}</textPath></text>
 <text x="100" y="88" text-anchor="middle" font-size="42">🛡️</text>
 <text x="100" y="122" text-anchor="middle" font-size="17" font-weight="900" fill="#0a1038">${center}</text></svg>`}
-function showAuth(m){mode=m;authCard.style.display='block';authTitle.textContent=m=='register'?'Register as Issuer':'Issuer Login';authName.style.display=m=='register'?'block':'none';authCard.scrollIntoView()}
+function showAuth(m){mode=m;adminCard.style.display='none';authCard.style.display='block';authTitle.textContent=m=='register'?'Register as Issuer':'Issuer Login';authName.style.display=m=='register'?'block':'none';authCard.scrollIntoView()}
 function doAuth(){let email=authEmail.value.trim().toLowerCase(),pass=authPass.value;if(!email||!pass)return alert('Enter email and password');
 let users=J('qv_users','[]');
 if(mode=='register'){if(users.find(u=>u.email==email))return alert('Already registered, login');
@@ -133,7 +128,7 @@ if(user){issuer.value=user.name;myPlan.textContent=(user.plan||'Free').split(' -
 let mine=J('qv_certs','[]').filter(c=>c.email==user.email);myCount.textContent=mine.length;
 myCerts.innerHTML=mine.length?'<table><tr><th>Code</th><th>Name</th><th>Course</th></tr>'+mine.map(c=>`<tr><td>${c.code}</td><td>${c.name}</td><td>${c.course}</td></tr>`).join('')+'</table>':'No certificates yet'}
 draw()}
-function toggleAdmin(){adminCard.style.display=adminCard.style.display=='none'?'block':'none';adminCard.scrollIntoView()}
+function toggleAdmin(){authCard.style.display='none';adminCard.style.display=adminCard.style.display=='none'?'block':'none';adminCard.scrollIntoView()}
 function adminLogin(){if(!adminPass.value)return;if(!localStorage.qv_pass)localStorage.qv_pass=adminPass.value;
 if(adminPass.value!==localStorage.qv_pass)return alert('Wrong admin password');
 adminDash.style.display='block';renderAdmin()}
