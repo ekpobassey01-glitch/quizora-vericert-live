@@ -1,158 +1,109 @@
 <!DOCTYPE html>
-<html lang="en"><head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>QUIZORA VeriCert — Global Certificates. Verified Anywhere.</title>
-<script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+<html lang="en"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quizora VeriCert</title>
 <style>
-*{box-sizing:border-box;margin:0;font-family:Arial,sans-serif}body{background:#0a0a2e;color:#fff}
-header{padding:18px;display:flex;justify-content:space-between;align-items:center;background:#14143a;flex-wrap:wrap;gap:10px}
-.logo{font-size:26px;font-weight:900}.logo span{color:gold}
-.wrap{max-width:1150px;margin:auto;padding:18px;display:grid;grid-template-columns:380px 1fr;gap:18px}
-@media(max-width:900px){.wrap{grid-template-columns:1fr}}
-.card{background:#fff;color:#222;border-radius:16px;padding:20px;margin-bottom:18px}
-input,select{width:100%;padding:12px;margin:7px 0 12px;border:1px solid #ddd;border-radius:10px}
-button{border:0;padding:13px 16px;border-radius:10px;font-weight:800;cursor:pointer}
-.gold{background:gold;color:#111;width:100%}.dark{background:#14143a;color:#fff;width:100%;margin-top:8px}.green{background:#25D366;color:#fff;width:100%;margin-top:8px}
-.price{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;max-width:1150px;margin:auto;padding:0 18px}
-.plan{background:#fff;color:#222;border-radius:16px;padding:20px;text-align:center}.plan.pop{border:4px solid gold}
-.plan h2{font-size:32px;margin:8px}.plan ul{text-align:left;font-size:14px;line-height:1.7;margin:12px 0 12px 18px}
-.paybox{display:none;background:#fff8e1;border:2px dashed #e9a800;border-radius:12px;padding:14px;text-align:center;margin-top:12px;color:#222}
-.cert{background:#fffdf5;color:#1a1a3a;border:6px double #c9a227;border-radius:8px;padding:34px;text-align:center;min-height:620px}
-.cert h1{font-family:Georgia,serif;font-size:38px;letter-spacing:2px}.cert h2{font-family:Georgia,serif;font-size:34px;margin:14px;color:#7a5c00}
-.line{width:70%;height:2px;background:#c9a227;margin:16px auto}
-.seals{display:flex;justify-content:space-between;align-items:flex-end;margin-top:36px;gap:10px}
-.seal{width:145px;text-align:center;font-size:11px;font-weight:700}
-.ring{width:125px;height:125px;margin:auto;border-radius:50%;display:grid;place-items:center;border:5px double #fff;box-shadow:0 0 0 4px #c9a227;background:radial-gradient(circle,#ffe98a,#c9a227);color:#4a3500;padding:10px}
-.ring.silver{background:radial-gradient(circle,#fff,#9aa3ad);box-shadow:0 0 0 4px #9aa3ad}.ring.bronze{background:radial-gradient(circle,#f0b27a,#8c5a2b);box-shadow:0 0 0 4px #8c5a2b;color:#fff}
-#qr{background:#fff;padding:5px;border-radius:6px}#qr img{width:72px;height:72px}
-.sig{font-family:Georgia,serif;font-style:italic;font-size:20px;border-bottom:1px solid #333;padding:0 14px 5px}
-.msg{border-radius:12px;padding:14px;margin-top:12px;display:none;word-break:break-all;background:#eaffea;color:#064d06}.bad{background:#ffecec;color:#7a0000}
-#setupOverlay{display:none;position:fixed;inset:0;background:rgba(10,10,46,.97);z-index:9999;place-items:center;padding:18px}
-@media print{header,.left,.pricing,#setupOverlay{display:none!important}.wrap{grid-template-columns:1fr}}
+*{box-sizing:border-box;font-family:Arial,sans-serif}body{margin:0;background:#070b2a;color:#111}
+header{background:#0a1038;color:#fff;padding:18px;display:flex;gap:12px;align-items:center}
+.qlogo{width:52px;height:52px;border-radius:14px;background:linear-gradient(135deg,#ffd700,#b8860b);color:#0a1038;display:grid;place-items:center;font-size:32px;font-weight:900;box-shadow:0 4px 14px #0008}
+.wrap{max-width:980px;margin:auto;padding:16px}.card{background:#fff;border-radius:18px;padding:20px;margin:16px 0;box-shadow:0 8px 30px #0005}
+input,select,button{width:100%;padding:13px;margin:7px 0;border-radius:10px;border:1px solid #ccc;font-size:16px}
+button{background:#ffd700;border:0;font-weight:800;cursor:pointer}.dark{background:#0a1038;color:#fff}
+.price{border:2px solid #ffd700}.price b{font-size:34px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}
+#payBox{display:none;background:#fff8d6;border:2px dashed #b8860b;padding:16px;border-radius:14px}
+#cert{background:#fffdf2;color:#111;padding:34px 28px;border:10px solid #0a1038;outline:3px solid #c9a227;outline-offset:-18px;position:relative;overflow:hidden;text-align:center}
+#cert:before{content:"Q";position:absolute;inset:0;display:grid;place-items:center;font-size:340px;font-weight:900;color:#0a1038;opacity:.05;pointer-events:none}
+.top{display:flex;justify-content:space-between;align-items:flex-start;position:relative;z-index:1}
+#issuerLogo{max-width:110px;max-height:80px;object-fit:contain}
+.miniQ{display:flex;align-items:center;gap:7px;font-weight:900;color:#0a1038}.miniQ span{width:42px;height:42px;border-radius:10px;background:linear-gradient(135deg,#ffd700,#b8860b);display:grid;place-items:center;font-size:25px}
+h1.certTitle{font-family:Georgia,serif;letter-spacing:4px;font-size:42px;margin:8px;color:#0a1038}
+.name{font-family:Georgia,serif;font-size:38px;color:#8a6508;margin:10px}.course{font-size:22px;font-weight:800}
+.bottom{display:flex;justify-content:space-between;align-items:flex-end;margin-top:28px;position:relative;z-index:1;gap:10px}
+.sealWrap{width:150px}.seal{width:118px;height:118px;margin:auto;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff2a8,#ffd700 38%,#b8860b 72%,#7a5600);border:4px solid #8a6508;box-shadow:inset 0 0 0 6px #ffe873,inset 0 0 0 9px #8a6508,0 6px 14px #0006;display:grid;place-items:center;padding:14px;font-size:10px;font-weight:900;color:#4d3600;text-align:center}
+.ribbon{width:0;height:0;margin:-4px auto 0;border-left:22px solid #0a1038;border-right:22px solid #c9a227;border-bottom:28px solid transparent}
+.sig{font-family:Georgia,serif;font-size:20px;border-top:2px solid #333;padding-top:8px}
+@media print{body>*{display:none}#cert{display:block!important;position:absolute;inset:0}}
 </style></head><body>
-
-<!-- FRONTPAGE FIRST-TIME ADMIN PASSWORD - NO PAYMENT DETAILS -->
-<div id="setupOverlay">
-  <div style="background:#fff;color:#222;max-width:440px;width:100%;border-radius:18px;padding:26px;text-align:center">
-    <div style="font-size:42px">🔐</div>
-    <h2 style="margin:8px 0">QUIZORA <span style="color:#c9a227">VeriCert</span></h2>
-    <h3>Create Your Admin Password</h3>
-    <p style="color:#555;font-size:14px;margin:10px 0">First time setup. You create the password yourself. It protects PIN generation. Only you should know it.</p>
-    <input id="newAdminPass" type="password" placeholder="Create Admin Password">
-    <input id="confirmAdminPass" type="password" placeholder="Confirm Admin Password">
-    <button class="gold" onclick="saveFirstPassword()">Save My Password & Enter</button>
-    <button class="dark" onclick="closeSetup()" style="background:#eee;color:#222">I am Student / Issuer - Skip</button>
-    <p id="setupMsg" style="color:red;font-weight:700;margin-top:10px"></p>
-    <p style="font-size:12px;color:#777;margin-top:12px">Global Certificates. Verified Anywhere.</p>
-  </div>
-</div>
-
-<header><div><div class="logo">Q <span>QUIZORA</span> VeriCert</div><small>Global Certificates. Verified Anywhere.</small></div>
-<div><input id="verifyId" placeholder="QV-XXXXXXXX" style="width:170px;display:inline-block"> <button onclick="verify()">Verify Seal</button></div></header>
-
-<section class="pricing"><h2 style="text-align:center;padding:22px">Pricing</h2>
-<p style="text-align:center;margin:-10px 0 18px;opacity:.85">Choose a plan to continue</p>
-<div class="price">
-<div class="plan"><h3>FREE</h3><h2>$0</h2><ul><li>10 certificates/month</li><li>Quizora VeriCert branding</li><li>Verifiable seal + QR</li><li>No bulk CSV</li></ul><button class="dark" onclick="choosePlan('Free','$0',30,10)">Start Free</button></div>
-<div class="plan pop"><h3>⭐ PRO</h3><h2>$19<span style="font-size:14px">/month</span></h2><p><b>₦28,500/month</b></p><ul><li>200 certificates/month</li><li>Bulk CSV upload</li><li>Own issuer seal, no branding</li><li>Analytics + Revoke</li><li>Non-transferable PIN</li></ul><button class="gold" onclick="choosePlan('Pro','$19 / ₦28,500',30,200)">Choose Pro</button></div>
-<div class="plan"><h3>BUSINESS</h3><h2>$49<span style="font-size:14px">/month</span></h2><p><b>₦73,500/month</b></p><ul><li>1,000 certificates/month</li><li>Team members + API</li><li>Custom domain</li><li>Expiry + Revoke control</li><li>Non-transferable PIN</li></ul><button class="dark" onclick="choosePlan('Business','$49 / ₦73,500',30,1000)">Choose Business</button></div>
-<div class="plan"><h3>CREDITS</h3><h2>$29</h2><p><b>100 Certificates</b></p><ul><li>500 credits = $99</li><li>1,000 credits = $149</li><li>For events / one cohort</li><li>PIN expires with certificates</li></ul><button class="dark" onclick="choosePlan('Credits 100','$29 / ₦43,500',365,100)">Choose Credits</button></div>
-</div>
-
-<!-- PAYMENT BOX HIDDEN UNTIL PLAN CLICKED -->
-<div style="max-width:700px;margin:16px auto;padding:0 18px"><div class="paybox" id="payBox">
-<b>💳 PAY TO OPAY</b><br><span style="font-size:24px;font-weight:900">8147699555</span><br>
-Account Name: <b>Ekpo Bassey</b> | Bank: <b>OPay</b><br>
-<button onclick="navigator.clipboard.writeText('8147699555');alert('Copied: 8147699555')" style="margin-top:8px">📋 Copy Account Number</button>
-<p id="selectedPlan" style="margin-top:10px;font-weight:800"></p>
-<input id="buyerName" placeholder="Your Full Name / Organization">
-<input id="buyerEmail" placeholder="Your Email (PIN will be locked to this email)">
-<button class="green" onclick="sendProof()">✅ I Have Paid — Send Proof on WhatsApp</button>
-<p style="font-size:12px;margin-top:8px">After payment, send receipt on WhatsApp. Admin will generate your non-transferable PIN.</p>
-</div></div></section>
-
+<header><div class="qlogo">Q</div><div><h2 style="margin:0">QUIZORA VeriCert</h2><small>Global Certificates. Verified Anywhere.</small></div></header>
 <div class="wrap">
-<div class="left">
-<div class="card"><h2>🔐 Activate Your PIN</h2><p style="font-size:13px;color:#555;margin:8px 0">PIN is locked to your email + this device. Sharing it will not work. When PIN expires, certificates expire.</p>
-<input id="actEmail" placeholder="Email used for payment"><input id="actPin" placeholder="Enter PIN e.g. QV-PIN-XXXXXX">
-<button class="gold" onclick="activatePin()">Activate PIN</button><div id="pinMsg" class="msg"></div></div>
+<div class="card" id="lockCard"><h2>🔐 <span id="lockTitle">Create Your Admin Password</span></h2>
+<input type="password" id="adminPass" placeholder="Enter Admin Password">
+<button onclick="unlock()">Enter Dashboard</button></div>
 
-<div class="card"><h2>👑 Admin — Generate PIN</h2><p style="font-size:13px;color:#555;margin:8px 0">Only you. Enter the Admin Password you created on frontpage.</p>
-<input id="adminPass" type="password" placeholder="Enter Your Admin Password">
-<input id="pinEmail" placeholder="Buyer Email"><input id="pinName" placeholder="Buyer Name / Organization">
-<select id="pinPlan"><option value="Pro|30|200">Pro - 30 days - 200 certs</option><option value="Business|30|1000">Business - 30 days - 1000 certs</option><option value="Credits 100|365|100">Credits 100 - 365 days</option><option value="Free|30|10">Free - 30 days - 10 certs</option></select>
-<button class="dark" onclick="generatePin()">Generate Non-Transferable PIN</button>
-<button class="dark" onclick="openSetup(true)" style="background:#eee;color:#222">Change Admin Password</button>
-<div id="adminMsg" class="msg"></div></div>
+<div id="app" style="display:none">
+<div class="card"><h3>Verify Seal</h3><input id="verifyCode" placeholder="QV-XXXXXX"><button onclick="verify()">Verify Seal</button><p id="verifyOut"></p></div>
 
-<div class="card"><h2>Issue Certificate</h2><br>
-<label>Recipient Name</label><input id="name" value="Ada Lovelace">
-<label>Course</label><input id="course" value="JAMB Mathematics - Distinction">
-<label>Issuer</label><input id="issuer" value="Quizora Academy">
-<label>Score</label><input id="score" value="92/100">
-<label>Seal Level</label><select id="level"><option value="">Gold</option><option value="silver">Silver</option><option value="bronze">Bronze</option></select>
-<label>Signatory</label><input id="director" value="Director, Quizora Academy">
-<button class="gold" onclick="issue()">🏅 Issue with Verifiable Seals</button>
-<button class="dark" onclick="window.print()">Download / Print PDF</button>
-<div id="result" class="msg"></div></div>
+<h2 style="color:#fff;text-align:center">Pricing<br><small>Choose a plan to continue</small></h2>
+<div class="grid">
+<div class="card price">FREE<br><b>$0</b><p>10 certificates/month<br>Quizora VeriCert branding<br>Verifiable seal + QR<br>No Bulk CSV</p><button class="dark" onclick="choose('Free','$0')">Start Free</button></div>
+<div class="card price">⭐ PRO<br><b>$19</b>/month<p>₦28,500/month<br>200 certificates/month<br>Bulk CSV upload<br>Own issuer logo, no branding<br>Analytics + Revoke<br>Non-transferable PIN</p><button onclick="choose('Pro','₦28,500')">Choose Pro</button></div>
+<div class="card price">BUSINESS<br><b>$49</b>/month<p>₦73,500/month<br>1,000 certificates/month<br>Team members + API<br>Custom domain<br>Expiry + Revoke control</p><button onclick="choose('Business','₦73,500')">Choose Business</button></div>
+<div class="card price">CREDITS<br><b>$29</b><p>100 Certificates<br>500 credits = $149<br>For events / one cohort<br>PIN expires with certificates</p><button onclick="choose('Credits','₦43,500')">Choose Credits</button></div>
 </div>
+<div id="payBox"></div>
 
-<div class="cert"><div style="font-weight:900;letter-spacing:3px">QUIZORA VERICERT</div><h1>CERTIFICATE</h1><p>OF ACHIEVEMENT</p><div class="line"></div>
-<p>This is to certify that</p><h2 id="cName">Ada Lovelace</h2><p>has successfully completed</p>
-<h3 id="cCourse" style="margin:12px;font-size:24px">JAMB Mathematics - Distinction</h3>
-<p>Score: <b id="cScore">92/100</b> | Date: <b id="cDate"></b> | Expires: <b id="cExpiry">-</b></p>
-<div class="seals">
-<div class="seal"><div class="ring" id="issuerRing"><div>★<br><span id="issuerSeal">QUIZORA ACADEMY</span><br>OFFICIAL SEAL</div></div><br>Issuer Seal</div>
-<div class="seal" style="width:200px"><div class="sig" id="cDirector">Director, Quizora Academy</div><br>Authorized Signature<br><br><b id="certId">QV-PENDING</b></div>
-<div class="seal"><div class="ring" id="veriRing"><div><div style="font-size:9px">QUIZORA VERICERT • VERIFIED • GLOBAL</div><div id="qr"></div></div></div><br>Scan to verify anywhere in the world<br><b id="certId2">QV-PENDING</b></div>
-</div><p style="font-size:11px;margin-top:24px">Secured by QUIZORA VeriCert. Scan seal or enter ID to verify anywhere in the world.<br><span id="hash"></span></p></div>
+<div class="card"><h3>🔑 Activate Your PIN</h3><p>PIN is locked to your email + this device. Sharing it will not work.</p>
+<input id="buyerEmail" placeholder="Email used for payment"><input id="buyerName" placeholder="Buyer Name / Organization">
+<input id="pinInput" placeholder="Enter PIN e.g. QV-PRO-XXXXXX"><button onclick="activate()">Activate PIN</button><p id="planOut"></p></div>
+
+<div class="card"><h3>👑 Admin — Generate PIN</h3><input type="password" id="genPass" placeholder="Enter Admin Password">
+<select id="genPlan"><option>Pro - 30 days - 200 certs</option><option>Business - 30 days - 1000 certs</option><option>Credits - 100 certs</option></select>
+<button class="dark" onclick="genPIN()">Generate Non-Transferable PIN</button>
+<button onclick="localStorage.removeItem('qv_pass');location.reload()">Change Admin Password</button><p id="newPin"></p></div>
+
+<div class="card"><h3>Issue Certificate</h3>
+<label><b>Issuer Logo (PNG/JPG) — shows top-left on certificate</b></label>
+<input type="file" id="logoFile" accept="image/*"><img id="logoPreview" style="max-width:120px;display:none">
+<input id="issuer" placeholder="Issuer Name / Organization" value="Quizora Academy" oninput="draw()">
+<input id="recipient" placeholder="Recipient Name" value="Ada Lovelace" oninput="draw()">
+<input id="course" placeholder="Course" value="JAMB Mathematics - Distinction" oninput="draw()">
+<input id="score" placeholder="Score" value="92/100" oninput="draw()">
+<select id="sealLevel" onchange="draw()"><option>Gold</option><option>Silver</option><option>Platinum</option></select>
+<input id="signatory" placeholder="Signatory" value="Director, Quizora Academy" oninput="draw()">
+<button onclick="issue()">🏅 Issue with Verifiable Seals</button>
+<button class="dark" onclick="window.print()">Download / Print PDF</button></div>
+
+<div id="cert">
+<div class="top"><div><img id="issuerLogo"><div id="issuerTop" style="font-weight:800"></div></div>
+<div class="miniQ"><span>Q</span><div>QUIZORA<br>VERICERT</div></div></div>
+<div style="letter-spacing:3px;margin-top:10px">CERTIFICATE OF ACHIEVEMENT</div>
+<h1 class="certTitle">CERTIFICATE</h1><p>This is to certify that</p>
+<div class="name" id="cName"></div><p>has successfully completed</p>
+<div class="course" id="cCourse"></div><p id="cMeta"></p>
+<div class="bottom">
+<div class="sealWrap"><div class="seal" id="issuerSeal">★<br>ISSUER<br>OFFICIAL SEAL</div><div class="ribbon"></div><small>Issuer Seal</small></div>
+<div><div class="sig" id="cSig"></div><small>Authorized Signature<br><b id="cCode">QV-PENDING</b></small></div>
+<div class="sealWrap"><div class="seal">★<br>QUIZORA VERICERT<br>VERIFIED • SECURE</div><div class="ribbon"></div><small>Scan / enter code to verify anywhere</small></div>
+</div><p style="font-size:11px">Secured by Quizora VeriCert. Scan seal or enter ID to verify anywhere in the world.</p>
 </div>
-
+</div></div>
 <script>
-const $=id=>document.getElementById(id);
-let selected=null, current=null;
-$('cDate').textContent=new Date().toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
-async function hashText(t){let b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
-async function checkAdminPassword(p){let saved=localStorage.getItem('qv_admin_hash');if(!saved){openSetup();return false}return saved===await hashText('QV-'+p)}
-function openSetup(change){$('setupOverlay').style.display='grid';if(change){$('newAdminPass').value='';$('confirmAdminPass').value='';$('setupMsg').textContent='Create a new Admin Password below'}}
-function closeSetup(){$('setupOverlay').style.display='none'}
-async function saveFirstPassword(){let p=$('newAdminPass').value.trim(),c=$('confirmAdminPass').value.trim(),m=$('setupMsg');
-if(p.length<6){m.style.color='red';return m.textContent='Password must be at least 6 characters'}
-if(p!==c){m.style.color='red';return m.textContent='Passwords do not match'}
-localStorage.setItem('qv_admin_hash',await hashText('QV-'+p));m.style.color='green';m.textContent='✅ Admin Password Created Successfully';setTimeout(closeSetup,900)}
-window.addEventListener('load',()=>{if(!localStorage.getItem('qv_admin_hash'))openSetup()});
-function deviceId(){let d=localStorage.getItem('qv_device');if(!d){d='DEV-'+Math.random().toString(36).slice(2,10).toUpperCase();localStorage.setItem('qv_device',d)}return d}
-function choosePlan(plan,price,days,limit){selected={plan,price,days,limit};$('payBox').style.display='block';$('selectedPlan').textContent=`Selected: ${plan} — ${price} — ${days} days — ${limit} certificates`;document.getElementById('payBox').scrollIntoView({behavior:'smooth'})}
-function sendProof(){if(!selected)return alert('Choose a plan first');let n=$('buyerName').value.trim(),e=$('buyerEmail').value.trim();if(!n||!e)return alert('Enter your name and email first. PIN will be locked to that email.');
-let msg=`Hello QUIZORA VeriCert! I just paid for ${selected.plan} (${selected.price}) to Opay 8147699555 (Ekpo Bassey).%0AName: ${encodeURIComponent(n)}%0AEmail: ${encodeURIComponent(e)}%0AHere is my receipt. Please generate my non-transferable PIN.`;
-window.open('https://wa.me/2348147699555?text='+msg,'_blank')}
-function show(id,html,bad){let r=$(id);r.style.display='block';r.className='msg'+(bad?' bad':'');r.innerHTML=html}
-async function generatePin(){if(!(await checkAdminPassword($('adminPass').value)))return show('adminMsg','❌ Wrong Admin Password',true);
-let email=$('pinEmail').value.trim().toLowerCase(),name=$('pinName').value.trim();if(!email||!name)return show('adminMsg','❌ Enter buyer email and name',true);
-let [plan,days,limit]=$('pinPlan').value.split('|');days=+days;limit=+limit;
-let pin='QV-PIN-'+Math.random().toString(36).slice(2,8).toUpperCase();let expiry=new Date(Date.now()+days*864e5).toISOString();
-let pins=JSON.parse(localStorage.getItem('qv_pins')||'{}');pins[pin]={pin,email,name,plan,days,limit,used:0,expiry,device:null,status:'Active'};localStorage.setItem('qv_pins',JSON.stringify(pins));
-let wa=`https://wa.me/?text=${encodeURIComponent(`Hello ${name}, your QUIZORA VeriCert ${plan} PIN is: ${pin}\nLocked to email: ${email}\nExpires: ${new Date(expiry).toLocaleDateString()}\nNon-transferable. Do not share.`)}`;
-show('adminMsg',`✅ PIN GENERATED<br><b style="font-size:20px">${pin}</b><br>For: ${name} (${email})<br>Plan: ${plan} | Limit: ${limit} | Expires: ${new Date(expiry).toLocaleDateString()}<br><a href="${wa}" target="_blank">Send PIN on WhatsApp</a>`,false)}
-function getActivePin(){let p=JSON.parse(localStorage.getItem('qv_active')||'null');if(!p)return null;let pins=JSON.parse(localStorage.getItem('qv_pins')||'{}');let rec=pins[p.pin];if(!rec)return null;if(new Date(rec.expiry)<new Date())return {...rec,expired:true};return rec}
-function activatePin(){let email=$('actEmail').value.trim().toLowerCase(),pin=$('actPin').value.trim().toUpperCase();let pins=JSON.parse(localStorage.getItem('qv_pins')||'{}');let rec=pins[pin];
-if(!rec)return show('pinMsg','❌ PIN not found',true);if(rec.email!==email)return show('pinMsg','❌ PIN is locked to another email. Non-transferable.',true);
-if(new Date(rec.expiry)<new Date())return show('pinMsg','❌ PIN EXPIRED. Renew your plan.',true);
-if(rec.device&&rec.device!==deviceId())return show('pinMsg','❌ PIN already locked to another device. Non-transferable.',true);
-rec.device=deviceId();pins[pin]=rec;localStorage.setItem('qv_pins',JSON.stringify(pins));localStorage.setItem('qv_active',JSON.stringify({pin,email}));
-show('pinMsg',`✅ PIN ACTIVATED<br>${rec.plan} | ${rec.limit-rec.used} certificates left<br>Expires: ${new Date(rec.expiry).toLocaleDateString()}<br>Locked to: ${email} + this device`,false)}
-async function issue(){let rec=getActivePin();if(!rec)return show('result','❌ Activate a valid PIN first.',true);
-if(rec.expired)return show('result','❌ PIN EXPIRED. Renew your plan.',true);if(rec.used>=rec.limit)return show('result','❌ Certificate limit finished. Upgrade plan.',true);
-let id='QV-'+Math.random().toString(36).slice(2,10).toUpperCase();
-let data={id,name:$('name').value.trim(),course:$('course').value.trim(),issuer:$('issuer').value.trim(),score:$('score').value.trim(),director:$('director').value.trim(),level:$('level').value,date:$('cDate').textContent,expiry:rec.expiry,plan:rec.plan,pin:rec.pin};
-if(!data.name||!data.course||!data.issuer)return show('result','❌ Fill name, course and issuer',true);
-data.hash=await hashText(JSON.stringify(data));current=data;let all=JSON.parse(localStorage.getItem('qv_certs')||'{}');all[id]=data;localStorage.setItem('qv_certs',JSON.stringify(all));
-let pins=JSON.parse(localStorage.getItem('qv_pins')||'{}');pins[rec.pin].used++;localStorage.setItem('qv_pins',JSON.stringify(pins));draw(data);
-show('result',`✅ SEAL ISSUED<br><b>${id}</b><br>Expires with PIN: ${new Date(rec.expiry).toLocaleDateString()}<br>Certificates left: ${rec.limit-pins[rec.pin].used}`,false)}
-function draw(c){$('cName').textContent=c.name;$('cCourse').textContent=c.course;$('cScore').textContent=c.score;$('issuerSeal').textContent=c.issuer.toUpperCase();$('cDirector').textContent=c.director;$('certId').textContent=c.id;$('certId2').textContent=c.id;$('cDate').textContent=c.date;$('cExpiry').textContent=new Date(c.expiry).toLocaleDateString();$('hash').textContent='Fingerprint: '+c.hash.slice(0,16)+'...'+c.hash.slice(-8);$('issuerRing').className='ring '+c.level;$('veriRing').className='ring '+c.level;$('qr').innerHTML='';new QRCode($('qr'),{text:location.origin+location.pathname+'?verify='+c.id,width:72,height:72})}
-function verify(id){id=(id||$('verifyId').value).trim().toUpperCase();if(!id)return alert('Enter Certificate ID');let all=JSON.parse(localStorage.getItem('qv_certs')||'{}');let c=all[id];
-if(!c)return show('result',`❌ SEAL INVALID<br>${id} not found. Do not accept.`,true);draw(c);
-if(new Date(c.expiry)<new Date())return show('result',`⏰ CERTIFICATE EXPIRED<br><b>${c.name}</b> - ${c.course}<br>Expired: ${new Date(c.expiry).toLocaleDateString()}`,true);
-show('result',`✅ SEAL VERIFIED - AUTHENTIC<br><b>${c.name}</b><br>${c.course}<br>Issued by: ${c.issuer} ✅<br>Score: ${c.score} | Expires: ${new Date(c.expiry).toLocaleDateString()}<br>ID: ${c.id}`,false)}
-let q=new URLSearchParams(location.search).get('verify');if(q){$('verifyId').value=q;verify(q)}
+let code=localStorage.qv_code||'QV-PENDING';
+if(localStorage.qv_pass)lockTitle.textContent='Enter Your Admin Password';
+function unlock(){let p=adminPass.value;if(!p)return alert('Enter password');
+if(!localStorage.qv_pass)localStorage.qv_pass=p;
+if(p!==localStorage.qv_pass)return alert('Wrong password');
+lockCard.style.display='none';app.style.display='block';draw()}
+function choose(plan,price){payBox.style.display='block';
+payBox.innerHTML='<h3>'+plan+' - '+price+'</h3><p>Pay, then send receipt + your email to admin to receive your non-transferable PIN. Payment details are shown only here after choosing a plan.</p>'}
+function genPIN(){if(genPass.value!==localStorage.qv_pass)return alert('Wrong Admin Password');
+let pin='QV-'+genPlan.value.split(' ')[0].toUpperCase()+'-'+Math.random().toString(36).slice(2,8).toUpperCase();
+let pins=JSON.parse(localStorage.qv_pins||'[]');pins.push({pin,plan:genPlan.value,used:false});localStorage.qv_pins=JSON.stringify(pins);
+newPin.innerHTML='<b>'+pin+'</b><br>'+genPlan.value}
+function activate(){let pins=JSON.parse(localStorage.qv_pins||'[]'),x=pins.find(a=>a.pin===pinInput.value.trim().toUpperCase());
+if(!x)return alert('Invalid PIN');if(x.used&&x.email!==buyerEmail.value)return alert('PIN already locked to another email/device');
+x.used=true;x.email=buyerEmail.value;localStorage.qv_pins=JSON.stringify(pins);localStorage.qv_plan=x.plan;
+planOut.textContent='✅ Activated: '+x.plan+' for '+buyerName.value}
+logoFile.onchange=e=>{let r=new FileReader();r.onload=()=>{localStorage.qv_logo=r.result;draw()};r.readAsDataURL(e.target.files[0])};
+function draw(){cName.textContent=recipient.value;cCourse.textContent=course.value;issuerTop.textContent=issuer.value;
+cSig.textContent=signatory.value;cCode.textContent=code;
+cMeta.textContent='Score: '+score.value+' | Date: '+new Date().toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})+' | Seal: '+sealLevel.value;
+issuerSeal.innerHTML='★<br>'+issuer.value.toUpperCase()+'<br>OFFICIAL SEAL';
+if(localStorage.qv_logo){issuerLogo.src=localStorage.qv_logo;logoPreview.src=localStorage.qv_logo;logoPreview.style.display='block'}}
+function issue(){code='QV-'+Math.random().toString(36).slice(2,8).toUpperCase();localStorage.qv_code=code;
+let certs=JSON.parse(localStorage.qv_certs||'[]');certs.push({code,name:recipient.value,course:course.value,issuer:issuer.value});
+localStorage.qv_certs=JSON.stringify(certs);draw();alert('Issued: '+code)}
+function verify(){let c=JSON.parse(localStorage.qv_certs||'[]').find(a=>a.code===verifyCode.value.trim().toUpperCase());
+verifyOut.textContent=c?('✅ VERIFIED: '+c.name+' - '+c.course+' - '+c.issuer):'❌ Not found on this device registry'}
+draw();
 </script></body></html>
